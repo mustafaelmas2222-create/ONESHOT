@@ -1,0 +1,281 @@
+--[[
+    ABUGAT HUB - "LOYALTY CHECK" EDITION
+    "Ya Abugat'çısın ya da bu galaksiden yok olursun." - Abugat
+    Developed by DELTA-X (Admin Special Edition)
+    Year: 2026
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TextChatService = game:GetService("TextChatService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- 🚀 FPS UNLOCKER (Hemen Başlat)
+if setfpscap then setfpscap(999) end
+
+-- 💬 2026 CHAT FONKSİYONU
+local function AbugatSay(msg)
+    local channel = TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+    if channel then
+        channel:SendAsync(msg)
+    else
+        local chatEvents = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+        if chatEvents then
+            chatEvents.SayMessageRequest:FireServer(msg, "All")
+        end
+    end
+end
+
+-- 🛡️ SADAKAT TESTİ EKRANI (AÇILIŞ)
+local function ShowLoyaltyCheck()
+    local CheckGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+    CheckGui.Name = "AbugatLoyalty"
+    
+    local Frame = Instance.new("Frame", CheckGui)
+    Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    Frame.Size = UDim2.new(0, 300, 0, 200)
+    Frame.Position = UDim2.new(0.5, -150, 0.5, -100)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 15)
+    
+    local Border = Instance.new("UIStroke", Frame)
+    Border.Color = Color3.fromRGB(148, 0, 211)
+    Border.Thickness = 2
+    
+    local Question = Instance.new("TextLabel", Frame)
+    Question.Size = UDim2.new(1, 0, 0, 50)
+    Question.BackgroundTransparency = 1
+    Question.Font = Enum.Font.GothamBold
+    Question.Text = "TARAFINI SEÇ EVLAT!"
+    Question.TextColor3 = Color3.new(1, 1, 1)
+    Question.TextSize = 20
+    
+    local SubText = Instance.new("TextLabel", Frame)
+    SubText.Position = UDim2.new(0, 0, 0, 40)
+    SubText.Size = UDim2.new(1, 0, 0, 30)
+    SubText.BackgroundTransparency = 1
+    SubText.Font = Enum.Font.Gotham
+    SubText.Text = "Deha fanı mısın yoksa ABUGAT mı?"
+    SubText.TextColor3 = Color3.fromRGB(150, 150, 150)
+    SubText.TextSize = 14
+
+    -- ABUGAT BUTONU (DOĞRU SEÇENEK)
+    local AbugatBtn = Instance.new("TextButton", Frame)
+    AbugatBtn.Name = "Abugat"
+    AbugatBtn.Position = UDim2.new(0.05, 0, 0.6, 0)
+    AbugatBtn.Size = UDim2.new(0.4, 0, 0.25, 0)
+    AbugatBtn.BackgroundColor3 = Color3.fromRGB(148, 0, 211)
+    AbugatBtn.Font = Enum.Font.GothamBold
+    AbugatBtn.Text = "ABUGAT"
+    AbugatBtn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", AbugatBtn)
+
+    -- DEHA BUTONU (YANLIŞ SEÇENEK)
+    local DehaBtn = Instance.new("TextButton", Frame)
+    DehaBtn.Name = "Deha"
+    DehaBtn.Position = UDim2.new(0.55, 0, 0.6, 0)
+    DehaBtn.Size = UDim2.new(0.4, 0, 0.25, 0)
+    DehaBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    DehaBtn.Font = Enum.Font.GothamBold
+    DehaBtn.Text = "Deha"
+    DehaBtn.TextColor3 = Color3.new(0.6, 0.6, 0.6)
+    Instance.new("UICorner", DehaBtn)
+
+    -- BUTON İŞLEVLERİ
+    AbugatBtn.MouseButton1Click:Connect(function()
+        CheckGui:Destroy()
+        StartAbugatHub() -- Hub'ı Başlat
+    end)
+
+    DehaBtn.MouseButton1Click:Connect(function()
+        AbugatSay("ben yaşamamalıyım")
+        task.wait(0.5)
+        AbugatSay("ben yaşamamalıyım")
+        task.wait(1)
+        LocalPlayer:Kick("Bu galaksiden yok ol.") -- Adminimin özel mesajı
+    end)
+end
+
+-- 🎯 ANA SCRIPT BAŞLATMA FONKSİYONU
+function StartAbugatHub()
+    -- KONFİGÜRASYON
+    _G.AbugatHub_Enabled = true
+    _G.OneShot_Enabled = true
+    _G.GodMode_Enabled = true
+    _G.Hitbox_Size = 16 
+    _G.Radar_Radius = 15
+    _G.Last_Notify_Tick = 0
+
+    -- 🎨 UI BASE
+    local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+    ScreenGui.Name = "AbugatHub_V3_4"
+    ScreenGui.IgnoreGuiInset = true
+
+    -- [ELİT MENÜ]
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    MainFrame.Position = UDim2.new(0.5, -100, 0.02, 0)
+    MainFrame.Size = UDim2.new(0, 200, 0, 80)
+    MainFrame.Draggable = true
+    MainFrame.Active = true
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+
+    local Title = Instance.new("TextLabel", MainFrame)
+    Title.BackgroundTransparency = 1
+    Title.Size = UDim2.new(1, 0, 0, 30)
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = "ABUGAT HUB v3.4"
+    Title.TextColor3 = Color3.fromRGB(148, 0, 211)
+    Title.TextSize = 16
+
+    -- [GG BUTONU]
+    local GGButton = Instance.new("TextButton", ScreenGui)
+    GGButton.BackgroundColor3 = Color3.fromRGB(148, 0, 211)
+    GGButton.Position = UDim2.new(0.05, 0, 0.4, 0)
+    GGButton.Size = UDim2.new(0, 50, 0, 50)
+    GGButton.Text = "GG"
+    GGButton.Font = Enum.Font.GothamBold
+    GGButton.TextColor3 = Color3.new(1, 1, 1)
+    GGButton.Draggable = true
+    Instance.new("UICorner", GGButton).CornerRadius = UDim.new(1, 0)
+
+    GGButton.MouseButton1Click:Connect(function()
+        local now = tick()
+        if now - (_G.LastGG or 0) < 5 then AbugatSay("gg") end
+        _G.LastGG = now
+    end)
+
+    -- 📸 AGAMDAN GELEN INSTA BİLDİRİMİ (Hafızadan)
+    local function CreateInstaLogo(parent)
+        local LogoBase = Instance.new("Frame", parent)
+        LogoBase.Size = UDim2.new(0, 40, 0, 40)
+        LogoBase.Position = UDim2.new(0.05, 0, 0.15, 0)
+        Instance.new("UICorner", LogoBase).CornerRadius = UDim.new(0, 10)
+        local Gradient = Instance.new("UIGradient", LogoBase)
+        Gradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(81, 91, 212)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(221, 42, 123)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(245, 133, 41))
+        })
+        Gradient.Rotation = 45
+        local Outline = Instance.new("Frame", LogoBase)
+        Outline.Size = UDim2.new(0.7, 0, 0.7, 0)
+        Outline.Position = UDim2.new(0.15, 0, 0.15, 0)
+        Outline.BackgroundTransparency = 1
+        local UIStroke = Instance.new("UIStroke", Outline)
+        UIStroke.Color = Color3.new(1, 1, 1)
+        UIStroke.Thickness = 2
+        Instance.new("UICorner", Outline).CornerRadius = UDim.new(0, 8)
+        local Circle = Instance.new("Frame", Outline)
+        Circle.Size = UDim2.new(0.5, 0, 0.5, 0)
+        Circle.Position = UDim2.new(0.25, 0, 0.25, 0)
+        Circle.BackgroundTransparency = 1
+        local CircleStroke = Instance.new("UIStroke", Circle)
+        CircleStroke.Color = Color3.new(1, 1, 1)
+        CircleStroke.Thickness = 1.5
+        Instance.new("UICorner", Circle).CornerRadius = UDim.new(1, 0)
+    end
+
+    local function ShowAgamNotify(text)
+        local InstaFrame = Instance.new("Frame", ScreenGui)
+        InstaFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+        InstaFrame.Position = UDim2.new(0.5, -150, -0.2, 0)
+        InstaFrame.Size = UDim2.new(0, 300, 0, 60)
+        Instance.new("UICorner", InstaFrame).CornerRadius = UDim.new(0, 15)
+        CreateInstaLogo(InstaFrame)
+        local SenderName = Instance.new("TextLabel", InstaFrame)
+        SenderName.BackgroundTransparency = 1
+        SenderName.Position = UDim2.new(0.22, 0, 0.15, 0)
+        SenderName.Size = UDim2.new(0.7, 0, 0.3, 0)
+        SenderName.Font = Enum.Font.GothamBold
+        SenderName.Text = "AGAM 😜"
+        SenderName.TextColor3 = Color3.fromRGB(180, 180, 180)
+        SenderName.TextSize = 11
+        SenderName.TextXAlignment = Enum.TextXAlignment.Left
+        local Message = Instance.new("TextLabel", InstaFrame)
+        Message.BackgroundTransparency = 1
+        Message.Position = UDim2.new(0.22, 0, 0.45, 0)
+        Message.Size = UDim2.new(0.7, 0, 0.4, 0)
+        Message.Font = Enum.Font.Gotham
+        Message.Text = text
+        Message.TextColor3 = Color3.new(1, 1, 1)
+        Message.TextSize = 14
+        Message.TextXAlignment = Enum.TextXAlignment.Left
+        InstaFrame:TweenPosition(UDim2.new(0.5, -150, 0.05, 0), "Out", "Back", 0.5, true)
+        task.delay(4, function()
+            InstaFrame:TweenPosition(UDim2.new(0.5, -150, -0.2, 0), "In", "Quad", 0.5, true)
+            task.delay(0.6, function() InstaFrame:Destroy() end)
+        end)
+    end
+
+    -- 👁️ OVERHEAD INFO (İSİM & CAN)
+    local function CreateOverhead(player)
+        local function Setup()
+            local char = player.Character or player.CharacterAdded:Wait()
+            local head = char:WaitForChild("Head", 10)
+            if not head then return end
+            local billboard = Instance.new("BillboardGui", head)
+            billboard.Name = "AbugatOverhead"
+            billboard.Size = UDim2.new(0, 200, 0, 50)
+            billboard.AlwaysOnTop = true
+            billboard.ExtentsOffset = Vector3.new(0, 3, 0)
+            local label = Instance.new("TextLabel", billboard)
+            label.Size = UDim2.new(1, 0, 1, 0)
+            label.BackgroundTransparency = 1
+            label.Font = Enum.Font.GothamBold
+            label.TextColor3 = Color3.new(1, 1, 1)
+            label.TextSize = 14
+            RunService.RenderStepped:Connect(function()
+                if char and char:FindFirstChild("Humanoid") then
+                    local h = math.floor(char.Humanoid.Health)
+                    label.Text = player.Name .. "\n[ HP: " .. h .. " ]"
+                    label.TextColor3 = h > 50 and Color3.new(0,1,0) or (h > 20 and Color3.new(1,0.6,0) or Color3.new(1,0,0))
+                end
+            end)
+        end
+        Setup()
+        player.CharacterAdded:Connect(Setup)
+    end
+    for _, p in pairs(Players:GetPlayers()) do if p ~= LocalPlayer then CreateOverhead(p) end end
+    Players.PlayerAdded:Connect(function(p) if p ~= LocalPlayer then CreateOverhead(p) end end)
+
+    -- ⭕ AGAMIN RADARI
+    local RadarPart = Instance.new("Part", workspace)
+    RadarPart.Anchored = true
+    RadarPart.CanCollide = false
+    RadarPart.Shape = Enum.PartType.Cylinder
+    RadarPart.Size = Vector3.new(0.1, _G.Radar_Radius * 2, _G.Radar_Radius * 2)
+    RadarPart.Material = Enum.Material.Neon
+    RadarPart.Color = Color3.fromRGB(148, 0, 211)
+    RadarPart.Transparency = 0.7
+
+    -- 🎯 ANA DÖNGÜ
+    RunService.RenderStepped:Connect(function()
+        if _G.AbugatHub_Enabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local HRP = LocalPlayer.Character.HumanoidRootPart
+            RadarPart.CFrame = HRP.CFrame * CFrame.new(0, -3, 0) * CFrame.Angles(0, 0, math.rad(90))
+            if _G.GodMode_Enabled and LocalPlayer.Character.Humanoid.Health < 100 then LocalPlayer.Character.Humanoid.Health = 100 end
+            for _, p in pairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local tHRP = p.Character.HumanoidRootPart
+                    if (HRP.Position - tHRP.Position).Magnitude < _G.Radar_Radius then
+                        if tick() - _G.Last_Notify_Tick > 12 then 
+                            task.spawn(function() ShowAgamNotify("bi lavuk ölmek istiyor") end)
+                            _G.Last_Notify_Tick = tick()
+                        end
+                    end
+                    tHRP.Size = Vector3.new(_G.Hitbox_Size, _G.Hitbox_Size, _G.Hitbox_Size)
+                    tHRP.Transparency = 0.8
+                    tHRP.BrickColor = BrickColor.new("Bright violet")
+                    if not p.Character:FindFirstChild("AbugatESP") then
+                        Instance.new("Highlight", p.Character).Name = "AbugatESP"
+                        p.Character.AbugatESP.FillColor = Color3.fromRGB(148, 0, 211)
+                    end
+                end
+            end
+        end
+    end)
+end
+
+-- 🎵 SİSTEMİ BAŞLAT
+ShowLoyaltyCheck()
